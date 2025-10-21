@@ -1,19 +1,35 @@
+import { createSignal, createEffect } from "solid-js";
 
 
 const App = () => {
+  const [darkMode, setDarkMode] = createSignal(false);
+  const [completed, setCompleted] = createSignal(false);
+
+  createEffect(() => {
+    document.body.classList.toggle("dark", darkMode())
+  })
+
+  function toggleDarkMode() {
+    setDarkMode(!darkMode());
+  }
+
   return (
     <div class="w-full h-full  min-h-screen flex items-center justify-center dark:bg-gray-600 dark:text-white">
-      <button class="text-2xl fixed top-0 right-0">🌚</button>
+      <button class="text-2xl fixed top-0 right-0" onClick={() => toggleDarkMode()}>
+        {darkMode() ? "🌚" : "🌞"}
+      </button>
 
       <div>
         <h1 class="text-2xl text-center">Solid Todo App</h1>
-        <input class="border dark:text-black" type="text" />
+        <input class="border dark:text-black bg-white" type="text" />
         <button class="px-2 border">Add</button>
         <ul>
           <li>
             <input type="checkbox" checked />
-            <span>
-              <s>abrazaar pinguino</s>
+            <span onClick={() => setCompleted(!completed())}>
+              <Show when={completed()} fallback="Abrazar pingüino">
+                <s style="pointer-events: none">Abrazar pingüino</s>
+              </Show>
             </span>
             <button>❌</button>
           </li>
