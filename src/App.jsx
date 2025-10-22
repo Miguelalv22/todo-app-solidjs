@@ -1,14 +1,17 @@
-import { createSignal, createEffect } from "solid-js";
+import { createSignal, createEffect, createMemo } from "solid-js";
+import { createStore, produce } from "solid-js/store";
 
 
 const App = () => {
   const [darkMode, setDarkMode] = createSignal(false);
-  const [todos, setTodos] = createSignal([
+  const [newItem, setNewItem] = createSignal("");
+  const [todos, setTodos] = createStore([
     { text: "Abrazar un pingüino", completed: true },
     { text: "Saludar un pingüino", completed: false },
     { text: "Tomar foto a un pingüino", completed: false },
   ]);
-  const [newItem, setNewItem] = createSignal("");
+
+  const completedCount = createMemo(() => todos.filter((t) => t.completed).length);
 
   createEffect(() => {
     document.body.classList.toggle("dark", darkMode())
@@ -20,15 +23,13 @@ const App = () => {
 
   function addTodo() {
     if (newItem()) {
-      setTodos([...todos(), { text: newItem(), completed: false }])
+      setTodos(produce(todos => todos.push({ text: newItem(), completed: false })))
       setNewItem("");
     }
   }
 
   function removeTodo(index) {
-    const newTodos = [...todos()];
-    newTodos.splice(index, 1);
-    setTodos(newTodos);
+    setTodos((todos) => todos.filter((_, i) => i !== index));
   }
 
   return (
@@ -42,18 +43,12 @@ const App = () => {
         <input class="border dark:text-black bg-white" type="text" value={newItem()} onInput={(e) => setNewItem(e.target.value)} />
         <button class="px-2 border" onClick={() => addTodo()}>Add</button>
         <ul>
-          <For each={todos()}>
+          <For each={todos} fallback="No hay tareas pendientes.">
             {((todo, index) => (
               <li>
                 <input type="checkbox" checked={todo.completed}
                   onChange={() => {
-                    setTodos((todos) =>
-                      todos.map((t, i) => {
-                        return i === index() ? {
-                          ...t, completed: !t.completed
-                        } : t;
-                      })
-                    )
+                    setTodos(index(), "completed", !todo.completed);
                   }}
                 />
                 <span onDblClick={(e) => {
@@ -62,9 +57,7 @@ const App = () => {
                 }}
                   onBlur={(e) => {
                     e.target.removeAttribute("contenteditable");
-                    setTodos((todos) => todos.map((t, i) => {
-                      return i === index() ? { ...t, text: e.target.innerText } : t;
-                    }))
+                    setTodos(index(), "text", e.target.textContent);
                   }}
                 >
                   <Show when={todo.completed} fallback={todo.text}>
@@ -76,7 +69,7 @@ const App = () => {
             ))}
           </For>
         </ul>
-        <p class="text-sm mt-4">Completed count: {0}</p>
+        <p class="text-sm mt-4">Completed count: {completedCount()}</p>
       </div>
     </div>
   );
