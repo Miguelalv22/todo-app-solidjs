@@ -5,12 +5,17 @@ import { Todo } from "./components/Todo";
 
 
 const App = () => {
+  const todosLS = JSON.parse(window.localStorage.getItem("todos"));
   const [newItem, setNewItem] = createSignal("");
-  const [todos, setTodos] = createStore([
+  const [todos, setTodos] = createStore(todosLS ?? [
     { text: "Abrazar un pingüino", completed: true },
     { text: "Saludar un pingüino", completed: false },
     { text: "Tomar foto a un pingüino", completed: false },
   ]);
+
+  createEffect(() => {
+    window.localStorage.setItem("todos", JSON.stringify(todos));
+  })
 
   const completedCount = createMemo(() => todos.filter((t) => t.completed).length);
 
