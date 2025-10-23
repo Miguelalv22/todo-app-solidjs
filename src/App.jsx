@@ -35,14 +35,14 @@ const App = () => {
     <div class="w-full h-full  min-h-screen flex items-center justify-center dark:bg-gray-600 dark:text-white">
       <ButtonDarkMode />
 
-      <div>
+      <div class="flex flex-col items-center justify-center">
         <h1 class="text-2xl text-center">Solid Todo App</h1>
-        <input class="border dark:text-black bg-white" type="text" value={newItem()} onInput={(e) => setNewItem(e.target.value)} />
+        <input class="border dark:text-black bg-white m-5" type="text" value={newItem()} onInput={(e) => setNewItem(e.target.value)} />
         <button class="px-2 border" onClick={() => addTodo()}>Add</button>
 
-        <div class="list">
-          <ul>
-            <h2>ToDo</h2>
+        <div class="flex">
+          <ul class="m-5">
+            <h2 class="font-bold underline">ToDo</h2>
             <For each={todos} fallback="No hay tareas pendientes.">
               {((todo, index) => (
                 <Show when={todo.completed === false}>
@@ -67,8 +67,8 @@ const App = () => {
               ))}
             </For>
           </ul>
-          <ul>
-            <h2>Completed</h2>
+          <ul class="m-5">
+            <h2 class="font-bold underline">Completed</h2>
             <For each={todos} fallback="No se han completado tareas.">
               {((todo, index) => (
                 <Show when={todo.completed === true}>
