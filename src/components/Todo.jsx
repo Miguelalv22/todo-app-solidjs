@@ -18,7 +18,6 @@ export function Todo(props) {
                     <s style="pointer-events: none">{props.children}</s>
                 </Show>
             </span>
-            <button onClick={props.onRemove}>❌</button >
         </>
     )
 }

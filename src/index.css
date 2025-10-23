@@ -1,3 +1,11 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+.list {
+    display: flex;
+}
+
+.list ul {
+    margin: 20px;
+}

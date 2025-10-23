@@ -1,7 +1,8 @@
-import { createSignal, createEffect, createMemo } from "solid-js";
+import { createSignal, createEffect, createMemo, Show } from "solid-js";
 import { createStore, produce } from "solid-js/store";
 import { ButtonDarkMode } from "./components/ButtonDarkMode";
 import { Todo } from "./components/Todo";
+import { Completed } from "./components/Completed";
 
 
 const App = () => {
@@ -38,31 +39,62 @@ const App = () => {
         <h1 class="text-2xl text-center">Solid Todo App</h1>
         <input class="border dark:text-black bg-white" type="text" value={newItem()} onInput={(e) => setNewItem(e.target.value)} />
         <button class="px-2 border" onClick={() => addTodo()}>Add</button>
-        <ul>
-          <For each={todos} fallback="No hay tareas pendientes.">
-            {((todo, index) => (
-              <li>
-                <Todo
-                  todo={todo}
-                  index={index()} onInputChange={() => {
-                    setTodos(produce((todos) => {
-                      todos[index()].completed = !todos[index()].completed
-                    }))
-                  }}
-                  onTextChange={(text) => {
-                    setTodos(produce((todos) => {
-                      todos[index()].text
-                        = text;
-                    }))
-                  }}
-                  onRemove={() => removeTodo(index())}
-                >
-                  {todo.text}
-                </Todo>
-              </li>
-            ))}
-          </For>
-        </ul>
+
+        <div class="list">
+          <ul>
+            <h2>ToDo</h2>
+            <For each={todos} fallback="No hay tareas pendientes.">
+              {((todo, index) => (
+                <Show when={todo.completed === false}>
+                  <li>
+                    <Todo
+                      todo={todo}
+                      index={index()} onInputChange={() => {
+                        setTodos(produce((todos) => {
+                          todos[index()].completed = !todos[index()].completed
+                        }))
+                      }}
+                      onTextChange={(text) => {
+                        setTodos(produce((todos) => {
+                          todos[index()].text = text;
+                        }))
+                      }}
+                    >
+                      {todo.text}
+                    </Todo>
+                  </li>
+                </Show>
+              ))}
+            </For>
+          </ul>
+          <ul>
+            <h2>Completed</h2>
+            <For each={todos} fallback="No se han completado tareas.">
+              {((todo, index) => (
+                <Show when={todo.completed === true}>
+                  <li>
+                    <Completed
+                      todo={todo}
+                      index={index()} onInputChange={() => {
+                        setTodos(produce((todos) => {
+                          todos[index()].completed = !todos[index()].completed
+                        }))
+                      }}
+                      onTextChange={(text) => {
+                        setTodos(produce((todos) => {
+                          todos[index()].text = text;
+                        }))
+                      }}
+                      onRemove={() => removeTodo(index())}
+                    >
+                      {todo.text}
+                    </Completed>
+                  </li>
+                </Show>
+              ))}
+            </For>
+          </ul>
+        </div>
         <p class="text-sm mt-4">Completed count: {completedCount()}</p>
       </div>
     </div>
